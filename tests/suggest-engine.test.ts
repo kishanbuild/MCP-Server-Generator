@@ -26,30 +26,30 @@ async function makeEngine(): Promise<SuggestEngine> {
 // ─── Tokenizer ────────────────────────────────────────────────────────
 
 describe("SuggestEngine._tokenize", () => {
-  it("lowercases and splits on whitespace", async () => {
-    const engine = await makeEngine();
+  it("lowercases and splits on whitespace", () => {
+    const engine = new SuggestEngine();
     const tokens = engine._tokenize("Send A Message");
     expect(tokens).toContain("send");
     expect(tokens).toContain("message");
   });
 
-  it("removes stop words", async () => {
-    const engine = await makeEngine();
+  it("removes stop words", () => {
+    const engine = new SuggestEngine();
     const tokens = engine._tokenize("send a message to a channel");
     expect(tokens).not.toContain("a");
     expect(tokens).not.toContain("to");
   });
 
-  it("replaces non-alphanumeric chars with spaces (except hyphens)", async () => {
-    const engine = await makeEngine();
+  it("replaces non-alphanumeric chars with spaces (except hyphens)", () => {
+    const engine = new SuggestEngine();
     const tokens = engine._tokenize("/api/v1/chat.postMessage");
     expect(tokens).not.toContain("/api/v1/chat.postmessage");
     expect(tokens).toContain("chat");
     expect(tokens).toContain("postmessage");
   });
 
-  it("filters single-character tokens", async () => {
-    const engine = await makeEngine();
+  it("filters single-character tokens", () => {
+    const engine = new SuggestEngine();
     const tokens = engine._tokenize("a b c send");
     expect(tokens.every((t) => t.length > 1)).toBe(true);
     expect(tokens).toContain("send");

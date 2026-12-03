@@ -86,9 +86,9 @@ export class ToolGenerator {
 
   /**
    * Maximum description length. Balances two competing concerns:
-   * - Too short → LLM can't distinguish similar tools → hallucination
-   * - Too long  → context bloat shifts from tool count to description verbosity
-   * Mentor feedback: "Don't compromise on descriptions — hallucination > tokens"
+   * - Too short -> LLM can't distinguish similar tools -> hallucination
+   * - Too long  -> context bloat shifts from tool count to description verbosity
+   * Rationale: Preserve discriminative descriptions so agents don't confuse similar tools.
    */
   private static readonly MAX_DESC_LENGTH = 200;
 

@@ -10,6 +10,9 @@ import {
   ServerScaffolder,
   MinimalityAnalyzer,
   WorkflowRegistry,
+  sanitizeServerName,
+  sanitizeEnvValue,
+  validateRcUrl,
 } from "../core/index.js";
 import { type Domain } from "../core/types.js";
 import { ROCKETCHAT_DOMAINS } from "../core/provider-config.js";
@@ -273,15 +276,17 @@ server.tool(
 
       const tools = [...workflowTools, ...rawTools];
 
-      const name = serverName ?? "rc-mcp-server";
+      const name = sanitizeServerName(serverName ?? "rc-mcp-server");
       const absOutputDir = outputDir
         ? resolve(outputDir)
         : resolve(__dirname, "..", "..", "examples", name);
 
       // Auto-fill credentials from env (set during `gemini extensions link`) if not passed explicitly
-      const resolvedRcUrl = rcUrl ?? process.env.RC_URL ?? "http://localhost:3000";
+      const resolvedRcUrl = validateRcUrl(rcUrl ?? process.env.RC_URL ?? "http://localhost:3000");
       const resolvedAuthToken = rcAuthToken ?? process.env.RC_AUTH_TOKEN ?? undefined;
       const resolvedUserId = rcUserId ?? process.env.RC_USER_ID ?? undefined;
+      const safeToken = resolvedAuthToken ? sanitizeEnvValue(resolvedAuthToken) : undefined;
+      const safeUserId = resolvedUserId ? sanitizeEnvValue(resolvedUserId) : undefined;
 
       const config = {
         name,
@@ -289,8 +294,8 @@ server.tool(
         capabilities: [],
         outputDir: absOutputDir,
         rcUrl: resolvedRcUrl,
-        rcAuthToken: resolvedAuthToken,
-        rcUserId: resolvedUserId,
+        rcAuthToken: safeToken,
+        rcUserId: safeUserId,
       };
 
       const scaffolder = new ServerScaffolder();
@@ -298,17 +303,20 @@ server.tool(
       scaffolder.writeFiles(files, absOutputDir);
 
       // ─── Write .env with actual credentials ───────────────────────────
-      // The scaffolder writes .env.example; write a real .env when credentials are provided.
-      const { writeFileSync, mkdirSync } = await import("fs");
+      // Keep permissions 0600 so local Rocket.Chat tokens aren't world-readable.
+      const { writeFileSync } = await import("fs");
       const envLines = [
         `# Rocket.Chat Server Configuration`,
         `RC_URL=${resolvedRcUrl}`,
         ``,
         `# Authentication credentials (baked in during generation)`,
-        `RC_AUTH_TOKEN=${resolvedAuthToken ?? ""}`,
-        `RC_USER_ID=${resolvedUserId ?? ""}`,
+        `RC_AUTH_TOKEN=${safeToken ?? ""}`,
+        `RC_USER_ID=${safeUserId ?? ""}`,
       ];
-      writeFileSync(resolve(absOutputDir, ".env"), envLines.join("\n"), "utf-8");
+      writeFileSync(resolve(absOutputDir, ".env"), envLines.join("\n"), {
+        encoding: "utf-8",
+        mode: 0o600,
+      });
 
       const statusLines: string[] = [
         `✓ Server files written → ${absOutputDir}`,
@@ -319,9 +327,10 @@ server.tool(
       const shouldInstall = installDeps !== false;
       if (shouldInstall) {
         try {
-          const { execSync } = await import("child_process");
-          execSync("npm install", { cwd: absOutputDir, stdio: "pipe" });
-          execSync("npm run build", { cwd: absOutputDir, stdio: "pipe" });
+          const { execFileSync } = await import("child_process");
+          const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
+          execFileSync(npmCmd, ["install"], { cwd: absOutputDir, stdio: "pipe" });
+          execFileSync(npmCmd, ["run", "build"], { cwd: absOutputDir, stdio: "pipe" });
           statusLines.push(`✓ npm install + build complete`);
         } catch (buildErr) {
           const msg = buildErr instanceof Error ? buildErr.message : String(buildErr);
@@ -359,8 +368,8 @@ server.tool(
             args: [serverDistPath],
             env: {
               RC_URL: resolvedRcUrl,
-              ...(resolvedAuthToken ? { RC_AUTH_TOKEN: resolvedAuthToken } : {}),
-              ...(resolvedUserId ? { RC_USER_ID: resolvedUserId } : {}),
+              ...(safeToken ? { RC_AUTH_TOKEN: safeToken } : {}),
+              ...(safeUserId ? { RC_USER_ID: safeUserId } : {}),
             },
           };
 
@@ -394,8 +403,9 @@ server.tool(
         // Deep type check if deps were installed
         if (shouldInstall) {
           try {
-            const { execSync: execS } = await import("child_process");
-            execS("npx tsc --noEmit", { cwd: absOutputDir, stdio: "pipe" });
+            const { execFileSync: execFS } = await import("child_process");
+            const npxCmd = process.platform === "win32" ? "npx.cmd" : "npx";
+            execFS(npxCmd, ["tsc", "--noEmit"], { cwd: absOutputDir, stdio: "pipe" });
             validationSummary += `, TypeScript: 0 errors`;
           } catch {
             validationSummary += `, TypeScript: compilation errors`;
@@ -623,10 +633,11 @@ server.tool(
       if (deep) {
         result += "\n─── Type Safety (Deep) ───\n";
         try {
-          const { execSync } = await import("child_process");
-          execSync("npx tsc --noEmit", { cwd: absDir, stdio: "pipe" });
+          const { execFileSync } = await import("child_process");
+          const npxCmd = process.platform === "win32" ? "npx.cmd" : "npx";
+          execFileSync(npxCmd, ["tsc", "--noEmit"], { cwd: absDir, stdio: "pipe" });
           result += "  ✓ TypeScript compilation — 0 errors\n";
-        } catch (err) {
+        } catch {
           result += `  ✗ TypeScript compilation failed\n`;
         }
       }

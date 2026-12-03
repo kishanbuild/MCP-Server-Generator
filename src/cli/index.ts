@@ -19,6 +19,8 @@ import {
   ToolGenerator,
   ServerScaffolder,
   GeminiCLIIntegration,
+  sanitizeServerName,
+  validateRcUrl,
 } from "../core/index.js";
 import type { Domain, ServerConfig } from "../core/types.js";
 
@@ -139,7 +141,8 @@ program
       );
 
       // Step 4: Scaffold the server project
-      const serverName = options.name ?? `custom-server`;
+      const serverName = sanitizeServerName(options.name ?? "custom-server");
+      const safeRcUrl = validateRcUrl(options.rcUrl ?? "http://localhost:3000");
 
       const outputDir = resolve(options.output ?? `./${serverName}`);
 
@@ -148,7 +151,7 @@ program
       const config: ServerConfig = {
         name: serverName,
         description: `Minimal MCP server for Rocket.Chat: custom endpoints`,
-        rcUrl: options.rcUrl,
+        rcUrl: safeRcUrl,
         capabilities: ["custom-endpoints"],
         outputDir,
       };
@@ -323,17 +326,18 @@ program
       console.log(`  ${chalk.cyan(generateCmd)}\n`);
 
 
-      // --generate: spawn the generate pipeline with the top suggestion
+      // --generate: spawn the generate pipeline with the top suggestion cleanly without shell
       if (options.generate) {
         console.log(chalk.bold(`Auto-running: ${generateCmd} ...\n`));
-        const { execSync } = await import("child_process");
-        const extraArgs: string[] = [];
-        if (options.output) extraArgs.push(`-o ${options.output}`);
-        if (options.gemini) extraArgs.push("--gemini");
-        if (options.rcUrl) extraArgs.push(`--rc-url ${options.rcUrl}`);
+        const { execFileSync } = await import("child_process");
+        const cliArgs = ["generate", "--endpoints", topEndpoints];
+        if (options.output) cliArgs.push("-o", String(options.output));
+        if (options.gemini) cliArgs.push("--gemini");
+        if (options.rcUrl) cliArgs.push("--rc-url", String(options.rcUrl));
 
-        execSync(
-          `rc-mcp generate --endpoints ${topEndpoints} ${extraArgs.join(" ")}`.trim(),
+        execFileSync(
+          process.execPath,
+          [process.argv[1]!, ...cliArgs],
           { stdio: "inherit" },
         );
       }
@@ -517,16 +521,17 @@ program
     if (existsSync(envPath)) {
       const env = readFileSync(envPath, "utf-8");
       const hasUrl = env.includes("RC_URL");
-      const hasUser = env.includes("RC_USER");
-      const hasPass = env.includes("RC_PASSWORD");
-      if (hasUrl && hasUser && hasPass) {
+      const hasTokenAuth =
+        env.includes("RC_AUTH_TOKEN") && env.includes("RC_USER_ID");
+      const hasLegacyAuth =
+        env.includes("RC_USER") && env.includes("RC_PASSWORD");
+      if (hasUrl && (hasTokenAuth || hasLegacyAuth)) {
         console.log(`  ${chalk.green("✓")} .env.example has all required vars`);
         passed++;
       } else {
         const missing = [
           !hasUrl && "RC_URL",
-          !hasUser && "RC_USER",
-          !hasPass && "RC_PASSWORD",
+          !hasTokenAuth && !hasLegacyAuth && "RC_AUTH_TOKEN / RC_USER_ID",
         ].filter(Boolean);
         console.log(
           `  ${chalk.yellow("⚠")} .env.example missing: ${missing.join(", ")}`,
@@ -659,8 +664,9 @@ program
     if (options.deep) {
       console.log(chalk.dim("\n─── Type Safety ───"));
       try {
-        const { execSync } = await import("child_process");
-        execSync("npx tsc --noEmit", { cwd: absDir, stdio: "pipe" });
+        const { execFileSync } = await import("child_process");
+        const npxCmd = process.platform === "win32" ? "npx.cmd" : "npx";
+        execFileSync(npxCmd, ["tsc", "--noEmit"], { cwd: absDir, stdio: "pipe" });
         console.log(`  ${chalk.green("✓")} TypeScript compilation — 0 errors`);
         passed++;
       } catch (err) {
@@ -677,10 +683,8 @@ program
 
     // ── Section 5: Auth support ─────────────────────────────────────
     console.log(`\n${chalk.bold("Auth Support:")}`);
-    console.log(`  ${chalk.green("✓")} Username/password login`);
-    console.log(
-      `  ${chalk.dim("○")} Personal access tokens — ${chalk.dim("planned")}`,
-    );
+    console.log(`  ${chalk.green("✓")} Personal Access Tokens (RC_AUTH_TOKEN + RC_USER_ID)`);
+    console.log(`  ${chalk.green("✓")} Username/password login endpoint support`);
     console.log(`  ${chalk.dim("○")} OAuth 2.0 — ${chalk.dim("planned")}`);
     console.log(`  ${chalk.dim("○")} 2FA support — ${chalk.dim("planned")}`);
 

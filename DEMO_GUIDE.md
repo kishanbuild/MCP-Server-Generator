@@ -1,12 +1,12 @@
 # 🚀 Rocket.Chat Minimal MCP Server Generator: The Ultimate Demo Guide
 
-This guide provides a comprehensive, start-to-finish script for demonstrating the power of the `rc-mcp` MVP natively inside the `gemini-cli`. 
+This guide provides a start-to-finish script for running the `rc-mcp` generator natively inside `gemini-cli`.
 
-It is designed to highlight the evolution from hardcoded capability registries to the massive **dynamic 547-endpoint scope**, powered by the **V4 Suggest Engine**. You'll demonstrate AI Discovery (Semantic Mapping, Text Search), zero-LLM Deterministic Generation, auto-registration, and Workflow Composition using our 5 curated demo servers.
+It highlights the **dynamic OpenAPI discovery scope**, powered by the **V4 Suggest Engine** — demonstrating AI Discovery (Semantic Mapping, Text Search), zero-LLM deterministic code generation, auto-registration, and workflow composition using 5 example servers.
 
 ---
 
-## 🏗️ Phase 0: Setup & Initialization
+## 🏗️ Setup & Initialization
 
 First, ensure your extension is linked so the Gemini agent has access to your native tools.
 
@@ -25,9 +25,9 @@ First, ensure your extension is linked so the Gemini agent has access to your na
 
 ---
 
-## 🎬 The 5 Official Demo Workflows
+## 🎬 5 Example Demo Workflows
 
-These 5 workflows have been verified against the actual MVP codebase and demonstrate the true power of workflow composition and minimality.
+These 5 workflows are verified against the core codebase and demonstrate workflow composition and context minimality.
 
 ### 1. Team Onboarding Bot
 
@@ -147,7 +147,7 @@ When running these prompts, `gemini-cli` orchestrates the workflow perfectly in 
 
 ---
 
-### 🧹 Phase 6: The "Context Cleansing" Test (Best Practices)
+### 🧹 Context Cleansing Best Practice
 
 To cap off the demo, show off the proper way to manage an LLM context window.
 

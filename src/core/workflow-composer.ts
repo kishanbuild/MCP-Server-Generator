@@ -4,7 +4,7 @@
  * Takes a WorkflowDefinition and produces a GeneratedTool whose handler
  * chains multiple RC API calls sequentially. This is the core engine that
  * transforms "one-tool-per-endpoint" into "one-tool-per-workflow-operation"
- * — addressing the GSoC requirement for higher-level platform operations.
+ * — exposing higher-level platform operations to agents.
  *
  * Design principles:
  * - Generic: Uses parameterMappings from the definition — never hardcodes field names

@@ -3,20 +3,20 @@ import { SchemaExtractor } from "../src/core/schema-extractor.js";
 import { existsSync } from "fs";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
-import { VALID_DOMAINS } from "../src/core/types.js";
-import { RocketChatProvider } from "../src/core/provider-config.js";
+import { ROCKETCHAT_DOMAINS, RocketChatProvider } from "../src/core/provider-config.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SPEC_DIR = resolve(__dirname, "../src/providers/rocketchat/openapi");
+const CACHE_AUTH = resolve(__dirname, "../.cache/authentication.json");
 
 describe("SchemaExtractor", () => {
   let extractor: SchemaExtractor;
-  const specsExist = existsSync(SPEC_DIR);
+  const specsExist = existsSync(SPEC_DIR) || existsSync(CACHE_AUTH);
 
   beforeAll(async () => {
     if (!specsExist) return;
     extractor = new SchemaExtractor();
-    await extractor.loadDomains([...VALID_DOMAINS]);
+    await extractor.loadDomains([...ROCKETCHAT_DOMAINS]);
   });
 
   // ─── Mock-based tests (always run, no network/cache needed) ─────────
@@ -83,7 +83,7 @@ describe("SchemaExtractor", () => {
     it.skipIf(!specsExist)(
       "should load all spec files and index endpoints",
       async () => {
-        await extractor.loadDomains([...VALID_DOMAINS]);
+        await extractor.loadDomains([...ROCKETCHAT_DOMAINS]);
         expect(extractor.getEndpointCount()).toBeGreaterThan(100);
       },
     );

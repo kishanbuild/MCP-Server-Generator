@@ -11,8 +11,7 @@
  * then execute it against a mocked rcClient that records all API calls and returns
  * realistic RC API responses.
  *
- * This directly addresses GSoC R4: "testing with a variety of typical workflows
- * (say a minimum of 10 different/diverse ones) is absolutely mandatory."
+ * Covers end-to-end execution across diverse real-world Rocket.Chat workflows.
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -336,13 +335,13 @@ describe("Integration: send_and_pin_message", () => {
 // ─── WORKFLOW 6: send_dm_to_user ─────────────────────────────────────────
 
 describe("Integration: send_dm_to_user", () => {
-  it("should chain im.create → chat.postMessage with room._id wiring", async () => {
+  it("should chain dm.create → chat.postMessage with room._id wiring", async () => {
     const def = registry.getWorkflow("send_dm_to_user")!;
     const endpoints = getEndpointsForWorkflow(def);
     const tool = composer.compose(def, endpoints);
 
     const { client, calls } = createMockRcClient({
-      "/api/v1/im.create": { room: { _id: "DM_ROOM_001" } },
+      "/api/v1/dm.create": { room: { _id: "DM_ROOM_001" } },
       "/api/v1/chat.postMessage": { message: { _id: "DM_MSG_001", text: "Hey!" } },
     });
 
@@ -354,7 +353,7 @@ describe("Integration: send_dm_to_user", () => {
     });
 
     expect(calls).toHaveLength(2);
-    expect(calls[0].path).toBe("/api/v1/im.create");
+    expect(calls[0].path).toBe("/api/v1/dm.create");
     expect(calls[0].body).toHaveProperty("username", "john.doe");
     // Verify room._id wired from step 0 → step 1 as roomId
     expect(calls[1].body).toHaveProperty("roomId", "DM_ROOM_001");

@@ -64,7 +64,7 @@ Auto-adds login if endpoints require auth. The output directory **auto-defaults*
 
 Quantify token reduction: endpoint count, schema weight, estimated tokens saved.
 
-**Input:** `{ endpoints: string[] }`
+**Input:** `{ operationIds: string[] }`
 
 ### rc_validate_server
 

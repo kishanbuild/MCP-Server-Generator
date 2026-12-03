@@ -1,14 +1,12 @@
 /**
  * Provider Configuration Interface
  *
- * Abstracts the platform-specific configuration that currently hardcodes
- * the generator to Rocket.Chat. This interface defines the contract for
- * supporting additional platforms (e.g., Slack, Discord, Mattermost)
- * in Phase 2+ of the GSoC timeline.
+ * Abstracts the platform-specific configuration so the core generator
+ * stays decoupled from Rocket.Chat details. Defines the contract for
+ * supporting additional OpenAPI platforms (e.g., Slack, Discord, Mattermost).
  *
- * Currently, only the RocketChatProvider is implemented. This interface
- * exists to demonstrate architectural readiness for genericity (R6)
- * without blocking the MVP on a second provider implementation.
+ * Currently, RocketChatProvider is the bundled community implementation, while
+ * this interface preserves provider-agnostic genericity across all core modules.
  */
 
 /** Where to load OpenAPI specification files from. */

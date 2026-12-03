@@ -136,22 +136,28 @@ export class SchemaExtractor {
   }
 
   private async fetchWithCache(domain: Domain): Promise<OpenAPIV3.Document> {
+    if (!this.provider.domainNames.includes(domain)) {
+      throw new Error(`Unsupported OpenAPI domain "${domain}"`);
+    }
+
     const __filename = fileURLToPath(import.meta.url);
     const __dirname = dirname(__filename);
     const cacheDir = resolve(__dirname, "..", "..", ".cache");
     const cacheFile = join(cacheDir, `${domain}.json`);
 
-    // Check disk cache
+    let staleCache: OpenAPIV3.Document | null = null;
     if (existsSync(cacheFile)) {
-      const age = Date.now() - statSync(cacheFile).mtimeMs;
-      if (age < SchemaExtractor.CACHE_TTL_MS) {
-        try {
-          return JSON.parse(
-            readFileSync(cacheFile, "utf-8"),
-          ) as OpenAPIV3.Document;
-        } catch {
-          // Cache invalid, fall through
+      try {
+        const parsed = JSON.parse(
+          readFileSync(cacheFile, "utf-8"),
+        ) as OpenAPIV3.Document;
+        const age = Date.now() - statSync(cacheFile).mtimeMs;
+        if (age < SchemaExtractor.CACHE_TTL_MS) {
+          return parsed;
         }
+        staleCache = parsed;
+      } catch {
+        // Cache invalid, fall through to network
       }
     }
 
@@ -161,6 +167,12 @@ export class SchemaExtractor {
     try {
       api = (await SwaggerParser.dereference(url)) as OpenAPIV3.Document;
     } catch (err) {
+      if (staleCache) {
+        console.warn(
+          `Using cached OpenAPI spec for "${domain}" because remote fetch failed.`,
+        );
+        return staleCache;
+      }
       const msg = err instanceof Error ? err.message : String(err);
       throw new Error(`Failed to fetch OpenAPI spec for "${domain}": ${msg}`);
     }

@@ -3,12 +3,10 @@
  *
  * Predefined workflow definitions that map high-level platform operations
  * to sequences of Rocket.Chat API calls. Each workflow composes 2-5 raw
- * endpoints into a single MCP tool, addressing the GSoC requirement that
- * "MCP servers typically address much higher (platform) level operations."
+ * endpoints into a single cohesive MCP tool instead of exposing raw API wrappers.
  *
  * Design: Every step carries explicit `parameterMappings` — the composer
- * never hardcodes field names. This makes the registry extensible to
- * arbitrary OpenAPI specs in the future (Phase 4 genericity).
+ * never hardcodes field names, making the registry extensible to other OpenAPI specs.
  *
  */
 
@@ -245,7 +243,7 @@ const WORKFLOWS: WorkflowDefinition[] = [
       "Open a direct message conversation with a user and send them a message.",
     steps: [
       {
-        operationId: "post-api-v1-im.create",
+        operationId: "post-api-v1-dm.create",
         parameterMappings: [],
         description: "Create/open a DM with the target user",
       },

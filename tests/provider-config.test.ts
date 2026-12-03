@@ -2,10 +2,10 @@
  * Provider Config Tests
  *
  * Validates that the ProviderConfig interface and RocketChatProvider implementation
- * correctly match the existing hardcoded values used throughout the codebase.
+ * correctly match the core values used across the generator.
  *
- * This ensures that when Phase 2 genericity is implemented, the RocketChatProvider
- * can be swapped into existing modules without behavior changes.
+ * Ensures that additional OpenAPI providers can be plugged cleanly into
+ * existing modules without behavior regressions.
  */
 
 import { describe, it, expect } from "vitest";

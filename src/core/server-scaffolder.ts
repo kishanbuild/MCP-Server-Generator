@@ -11,6 +11,7 @@ import { resolve, dirname, join } from "path";
 import { fileURLToPath } from "url";
 import Handlebars from "handlebars";
 import type { GeneratedTool, ServerConfig, GeneratedFile } from "./types.js";
+import { resolveContainedPath, sanitizeEnvValue } from "./security.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -76,8 +77,9 @@ export class ServerScaffolder {
    * Write all generated files to the output directory.
    */
   writeFiles(files: GeneratedFile[], outputDir: string): void {
+    const safeRoot = resolve(outputDir);
     for (const file of files) {
-      const fullPath = resolve(outputDir, file.relativePath);
+      const fullPath = resolveContainedPath(safeRoot, file.relativePath);
       const dir = dirname(fullPath);
       mkdirSync(dir, { recursive: true });
       writeFileSync(fullPath, file.content, "utf-8");
@@ -197,9 +199,10 @@ export class ServerScaffolder {
     return {
       relativePath: ".env.example",
       content: template({
-        rcUrl: config.rcUrl ?? "http://localhost:3000",
-        rcAuthToken: config.rcAuthToken ?? "",
-        rcUserId: config.rcUserId ?? "",
+        rcUrl: sanitizeEnvValue(config.rcUrl ?? "http://localhost:3000"),
+        // Never write live credentials into .env.example (only gitignored .env gets tokens)
+        rcAuthToken: "",
+        rcUserId: "",
       }),
     };
   }
@@ -427,7 +430,8 @@ export class RCClient {
   }
 
   private async request(method: string, path: string, body?: unknown): Promise<unknown> {
-    const url = \`\${this.baseUrl}\${path}\`;
+    const normalizedPath = path.startsWith("/") ? path : \`/\${path}\`;
+    const url = \`\${this.baseUrl}\${normalizedPath}\`;
 
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
@@ -442,6 +446,7 @@ export class RCClient {
       method,
       headers,
       body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(30_000),
     });
 
     if (!response.ok) {

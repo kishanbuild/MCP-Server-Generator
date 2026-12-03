@@ -19,7 +19,8 @@ import { SchemaExtractor } from "../src/core/schema-extractor.js";
 import { MinimalityAnalyzer } from "../src/core/minimality-analyzer.js";
 import { WorkflowRegistry } from "../src/core/workflow-registry.js";
 import { WorkflowComposer } from "../src/core/workflow-composer.js";
-import { VALID_DOMAINS, type Domain } from "../src/core/types.js";
+import { ROCKETCHAT_DOMAINS } from "../src/core/provider-config.js";
+import type { Domain } from "../src/core/types.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -45,7 +46,7 @@ async function main() {
   // 1. Load ALL domains to get the full RC API baseline
   console.log("Loading all RC API domains...");
   const extractor = new SchemaExtractor();
-  await extractor.loadDomains([...VALID_DOMAINS] as Domain[]);
+  await extractor.loadDomains([...ROCKETCHAT_DOMAINS] as Domain[]);
 
   const totalEndpoints = extractor.getEndpointCount();
   console.log(`  Total RC API endpoints: ${totalEndpoints}`);
@@ -152,7 +153,7 @@ function generateMarkdown(
     md += `- **Workflows benchmarked:** ${rows.length} / ${totalWorkflows}\n\n`;
 
     md += `> These results prove that the Minimal MCP Server Generator achieves its primary goal:\n`;
-    md += `> **reducing context bloat by ${avgReduction.toFixed(0)}%+** compared to a monolithic server\n`;
+    md += `> **reducing context bloat by ~${avgReduction.toFixed(1)}% on average** compared to a monolithic server\n`;
     md += `> that exposes all ${totalEndpoints} RC API endpoints.\n`;
   }
 

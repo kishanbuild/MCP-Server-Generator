@@ -43,4 +43,11 @@ export type {
 
 
 export { WorkflowRegistry } from "./workflow-registry.js";
+
+export {
+  sanitizeServerName,
+  sanitizeEnvValue,
+  validateRcUrl,
+  resolveContainedPath,
+} from "./security.js";
 export { WorkflowComposer } from "./workflow-composer.js";
