@@ -1,6 +1,6 @@
 # Minimal MCP Server Generator for Rocket.Chat (`rc-mcp`)
 
-> **Open-Source Community Project for [Rocket.Chat](https://rocket.chat) · Zero-LLM Deterministic MCP Codegen · Created by [Kishan Patel (@thekishandev)](https://github.com/thekishandev)**
+> **Open-Source Community Project for [Rocket.Chat](https://rocket.chat) · Zero-LLM Deterministic MCP Codegen · Created by [Kishan Patel (@kishanbuild)](https://github.com/kishanbuild)**
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](tsconfig.json)
 [![Tests](https://img.shields.io/badge/Vitest-201%20Passing%20(35%20Suites)-10B981?style=flat-square)](#verification--testing)
@@ -69,7 +69,7 @@ Exposing the entire Rocket.Chat REST API inside a single MCP server injects hund
 ### Install & Build
 
 ```bash
-git clone https://github.com/thekishandev/MCP-Server-Generator.git
+git clone https://github.com/kishanbuild/MCP-Server-Generator.git
 cd MCP-Server-Generator
 npm install
 npm run build
@@ -243,4 +243,4 @@ MCP-Server-Generator-main/
 
 ## License
 
-MIT — A Personal Open-Source Community Project for [Rocket.Chat](https://rocket.chat) by [Kishan Patel (@thekishandev)](https://github.com/thekishandev).
+MIT — A Personal Open-Source Community Project for [Rocket.Chat](https://rocket.chat) by [Kishan Patel (@kishanbuild)](https://github.com/kishanbuild).
